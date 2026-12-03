@@ -84,11 +84,75 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.images : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.images : (
+        v.hyper_v_generation == null || (contains(["V1", "V2"], v.hyper_v_generation))
+      )
+    ])
+    error_message = "must be one of: V1, V2"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.images : (
+        v.os_disk == null || (v.os_disk.os_type == null || (contains(["Linux", "Windows"], v.os_disk.os_type)))
+      )
+    ])
+    error_message = "must be one of: Linux, Windows"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.images : (
+        v.os_disk == null || (v.os_disk.os_state == null || (contains(["Generalized", "Specialized"], v.os_disk.os_state)))
+      )
+    ])
+    error_message = "must be one of: Generalized, Specialized"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.images : (
+        v.os_disk == null || (v.os_disk.caching == null || (contains(["None", "ReadOnly", "ReadWrite"], v.os_disk.caching)))
+      )
+    ])
+    error_message = "must be one of: None, ReadOnly, ReadWrite"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.images : (
+        v.os_disk == null || (contains(["Premium_LRS", "PremiumV2_LRS", "Premium_ZRS", "Standard_LRS", "StandardSSD_LRS", "StandardSSD_ZRS", "UltraSSD_LRS"], v.os_disk.storage_type))
+      )
+    ])
+    error_message = "must be one of: Premium_LRS, PremiumV2_LRS, Premium_ZRS, Standard_LRS, StandardSSD_LRS, StandardSSD_ZRS, UltraSSD_LRS"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.images : (
+        v.data_disk == null || alltrue([for item in v.data_disk : (item.caching == null || (contains(["None", "ReadOnly", "ReadWrite"], item.caching)))])
+      )
+    ])
+    error_message = "must be one of: None, ReadOnly, ReadWrite"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.images : (
+        v.data_disk == null || alltrue([for item in v.data_disk : (contains(["Premium_LRS", "PremiumV2_LRS", "Premium_ZRS", "Standard_LRS", "StandardSSD_LRS", "StandardSSD_ZRS", "UltraSSD_LRS"], item.storage_type))])
+      )
+    ])
+    error_message = "must be one of: Premium_LRS, PremiumV2_LRS, Premium_ZRS, Standard_LRS, StandardSSD_LRS, StandardSSD_ZRS, UltraSSD_LRS"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.images : (
         v.tags == null || (length(v.tags) <= 50)
       )
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 24 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 16 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
